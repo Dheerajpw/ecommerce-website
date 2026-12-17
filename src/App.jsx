@@ -1,10 +1,12 @@
 
 import { useState } from "react";
 import { Container, Row } from "react-bootstrap";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 import Header from "./components/Header";
 import Product from "./components/Product";
 import Cart from "./components/Cart";
+import About from "./components/About";
 
 import "./App.css";
 
@@ -45,24 +47,35 @@ function App() {
         isCartOpen={isCartOpen}
       />
 
-      {isCartOpen ? (
-        <Cart />
-      ) : (
-        <Container className="py-5">
-          <h2 className="text-center mb-5">
-            MUSIC COLLECTION
-          </h2>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            isCartOpen ? (
+              <Cart />
+            ) : (
+              <Container className="py-5">
+                <h2 className="text-center mb-5">
+                  MUSIC COLLECTION
+                </h2>
 
-          <Row>
-            {productsArr.map((product) => (
-              <Product
-                key={product.title}
-                product={product}
-              />
-            ))}
-          </Row>
-        </Container>
-      )}
+                <Row>
+                  {productsArr.map((product) => (
+                    <Product
+                      key={product.title}
+                      product={product}
+                    />
+                  ))}
+                </Row>
+              </Container>
+            )
+          }
+        />
+
+        <Route path="/about.html" element={<About />} />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </>
   );
 }

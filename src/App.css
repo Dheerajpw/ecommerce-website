@@ -22,3 +22,16 @@
 .cart-image:hover {
   transform: scale(1.05);
 }
+
+.about-image {
+  width: 250px;
+  height: 250px;
+  object-fit: cover;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.nav-link.active {
+  color: white !important;
+  font-weight: bold;
+}

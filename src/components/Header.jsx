@@ -1,5 +1,6 @@
 
 import { Navbar, Nav, Container, Button, Badge } from "react-bootstrap";
+import { NavLink } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 
 function Header({ onCartClick, isCartOpen }) {
@@ -8,7 +9,7 @@ function Header({ onCartClick, isCartOpen }) {
   return (
     <Navbar bg="dark" variant="dark" expand="lg">
       <Container>
-        <Navbar.Brand href="/">
+        <Navbar.Brand as={NavLink} to="/">
           E-COMMERCE
         </Navbar.Brand>
 
@@ -16,21 +17,25 @@ function Header({ onCartClick, isCartOpen }) {
 
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="mx-auto">
-            <Nav.Link href="/">HOME</Nav.Link>
-            <Nav.Link href="/">STORE</Nav.Link>
-            <Nav.Link href="/">ABOUT</Nav.Link>
+            <Nav.Link as={NavLink} to="/" end>
+              HOME
+            </Nav.Link>
+
+            <Nav.Link as={NavLink} to="/" end>
+              STORE
+            </Nav.Link>
+
+            <Nav.Link as={NavLink} to="/about.html">
+              ABOUT
+            </Nav.Link>
           </Nav>
 
           <Button
             variant="outline-light"
             onClick={onCartClick}
           >
-            {isCartOpen ? "Back to Store" : "Cart"}
-
-            {" "}
-            <Badge bg="danger">
-              {cartQuantity}
-            </Badge>
+            {isCartOpen ? "Back to Store" : "Cart"}{" "}
+            <Badge bg="danger">{cartQuantity}</Badge>
           </Button>
         </Navbar.Collapse>
       </Container>
