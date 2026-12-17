@@ -13,3 +13,12 @@
 .card:hover {
   transform: translateY(-5px);
 }
+
+.cart-image {
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.cart-image:hover {
+  transform: scale(1.05);
+}
