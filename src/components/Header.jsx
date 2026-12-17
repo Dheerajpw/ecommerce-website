@@ -1,7 +1,10 @@
 
-import { Navbar, Nav, Container, Button } from "react-bootstrap";
+import { Navbar, Nav, Container, Button, Badge } from "react-bootstrap";
+import { useCart } from "../context/CartContext";
 
 function Header({ onCartClick, isCartOpen }) {
+  const { cartQuantity } = useCart();
+
   return (
     <Navbar bg="dark" variant="dark" expand="lg">
       <Container>
@@ -23,6 +26,11 @@ function Header({ onCartClick, isCartOpen }) {
             onClick={onCartClick}
           >
             {isCartOpen ? "Back to Store" : "Cart"}
+
+            {" "}
+            <Badge bg="danger">
+              {cartQuantity}
+            </Badge>
           </Button>
         </Navbar.Collapse>
       </Container>

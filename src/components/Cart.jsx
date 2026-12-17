@@ -1,7 +1,10 @@
 
 import { Container, Row, Col, Button, Image } from "react-bootstrap";
+import { useCart } from "../context/CartContext";
 
-function Cart({ cartItems, onRemove }) {
+function Cart() {
+  const { cartItems, removeFromCart } = useCart();
+
   return (
     <Container className="py-5">
       <h2 className="text-center mb-5">YOUR CART</h2>
@@ -18,9 +21,9 @@ function Cart({ cartItems, onRemove }) {
           Your cart is empty!
         </h5>
       ) : (
-        cartItems.map((item, index) => (
+        cartItems.map((item) => (
           <Row
-            key={index}
+            key={item.title}
             className="align-items-center border-bottom py-3"
           >
             <Col xs={5} className="d-flex align-items-center gap-2">
@@ -49,7 +52,7 @@ function Cart({ cartItems, onRemove }) {
               <Button
                 variant="danger"
                 size="sm"
-                onClick={() => onRemove(index)}
+                onClick={() => removeFromCart(item.title)}
               >
                 Remove
               </Button>

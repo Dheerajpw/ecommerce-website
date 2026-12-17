@@ -8,7 +8,6 @@ import Cart from "./components/Cart";
 
 import "./App.css";
 
-// Products for Store
 const productsArr = [
   {
     title: "Colors",
@@ -32,43 +31,11 @@ const productsArr = [
   },
 ];
 
-// Hardcoded Cart Products
-const initialCartElements = [
-  {
-    title: "Colors",
-    price: 100,
-    imageUrl: "https://prasadyash2411.github.io/ecom-website/img/Album%201.png",
-    quantity: 2,
-  },
-  {
-    title: "Black and white Colors",
-    price: 50,
-    imageUrl: "https://prasadyash2411.github.io/ecom-website/img/Album%202.png",
-    quantity: 3,
-  },
-  {
-    title: "Yellow and Black Colors",
-    price: 70,
-    imageUrl: "https://prasadyash2411.github.io/ecom-website/img/Album%203.png",
-    quantity: 1,
-  },
-];
-
 function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  const [cartItems, setCartItems] = useState(initialCartElements);
-
-  // Open and close cart
   const handleCartClick = () => {
     setIsCartOpen((prevState) => !prevState);
-  };
-
-  // Remove product from cart
-  const handleRemove = (index) => {
-    setCartItems((prevItems) =>
-      prevItems.filter((item, i) => i !== index)
-    );
   };
 
   return (
@@ -79,10 +46,7 @@ function App() {
       />
 
       {isCartOpen ? (
-        <Cart
-          cartItems={cartItems}
-          onRemove={handleRemove}
-        />
+        <Cart />
       ) : (
         <Container className="py-5">
           <h2 className="text-center mb-5">
@@ -90,9 +54,9 @@ function App() {
           </h2>
 
           <Row>
-            {productsArr.map((product, index) => (
+            {productsArr.map((product) => (
               <Product
-                key={index}
+                key={product.title}
                 product={product}
               />
             ))}
