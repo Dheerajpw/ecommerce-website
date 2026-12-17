@@ -35,3 +35,87 @@
   color: white !important;
   font-weight: bold;
 }
+
+/* Home Page Hero */
+.home-hero {
+  background-color: #777;
+  color: white;
+  min-height: 300px;
+  padding: 35px 20px;
+  text-align: center;
+}
+
+.home-hero h1 {
+  font-size: 65px;
+  font-weight: bold;
+  margin-bottom: 25px;
+}
+
+.play-button-wrapper {
+  margin-top: 25px;
+}
+
+.play-button {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  font-size: 25px;
+}
+
+/* Tours Section */
+.tours-section {
+  max-width: 950px;
+}
+
+.tours-section h2 {
+  font-size: 32px;
+  font-weight: 600;
+  margin-bottom: 30px;
+}
+
+.tour-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px 5px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.tour-date {
+  font-weight: bold;
+  min-width: 85px;
+}
+
+.tour-city {
+  min-width: 115px;
+}
+
+.tour-venue {
+  flex: 1;
+}
+
+.ticket-button {
+  color: white;
+  font-weight: bold;
+  min-width: 125px;
+}
+
+@media (max-width: 600px) {
+  .home-hero h1 {
+    font-size: 42px;
+  }
+
+  .tour-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tour-date,
+  .tour-city {
+    min-width: auto;
+  }
+
+  .tour-venue {
+    flex-basis: 100%;
+  }
+}

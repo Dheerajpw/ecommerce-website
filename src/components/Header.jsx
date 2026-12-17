@@ -3,7 +3,7 @@ import { Navbar, Nav, Container, Button, Badge } from "react-bootstrap";
 import { NavLink } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 
-function Header({ onCartClick, isCartOpen }) {
+function Header({ onCartClick, onStoreClick, isCartOpen }) {
   const { cartQuantity } = useCart();
 
   return (
@@ -21,7 +21,11 @@ function Header({ onCartClick, isCartOpen }) {
               HOME
             </Nav.Link>
 
-            <Nav.Link as={NavLink} to="/" end>
+            <Nav.Link
+              as={NavLink}
+              to="/store"
+              onClick={onStoreClick}
+            >
               STORE
             </Nav.Link>
 
@@ -30,10 +34,7 @@ function Header({ onCartClick, isCartOpen }) {
             </Nav.Link>
           </Nav>
 
-          <Button
-            variant="outline-light"
-            onClick={onCartClick}
-          >
+          <Button variant="outline-light" onClick={onCartClick}>
             {isCartOpen ? "Back to Store" : "Cart"}{" "}
             <Badge bg="danger">{cartQuantity}</Badge>
           </Button>
