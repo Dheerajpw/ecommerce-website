@@ -32,6 +32,9 @@ function Header({ onCartClick, onStoreClick, isCartOpen }) {
             <Nav.Link as={NavLink} to="/about.html">
               ABOUT
             </Nav.Link>
+            <Nav.Link as={NavLink} to="/films">
+  FILMS
+</Nav.Link>
           </Nav>
 
           <Button variant="outline-light" onClick={onCartClick}>

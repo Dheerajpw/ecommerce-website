@@ -7,6 +7,7 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
+import Films from "./components/Films";
 
 import Header from "./components/Header";
 import Home from "./components/Home";
@@ -51,6 +52,7 @@ function App() {
         />
 
         <Route path="/about.html" element={<About />} />
+        <Route path="/films" element={<Films />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
