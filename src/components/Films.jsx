@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Container,
   Card,
@@ -13,15 +13,23 @@ import {
 function Films() {
   const [films, setFilms] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isRetrying, setIsRetrying] = useState(false);
   const [error, setError] = useState("");
+
+  const retryTimeoutRef = useRef(null);
+  const abortControllerRef = useRef(null);
+  const retryCancelledRef = useRef(false);
 
   const fetchFilms = async () => {
     setIsLoading(true);
-    setError("");
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     try {
       const response = await fetch(
-        "https://swapi.info/api/films"
+        "https://swapi.info/api/films",
+        { signal: controller.signal }
       );
 
       if (!response.ok) {
@@ -31,12 +39,59 @@ function Films() {
       const data = await response.json();
 
       setFilms(data);
+      setError("");
+      setIsRetrying(false);
+      retryCancelledRef.current = true;
     } catch (error) {
-      setError(error.message);
+      // Do not retry if the user cancelled the request.
+      if (
+        retryCancelledRef.current ||
+        error.name === "AbortError"
+      ) {
+        return;
+      }
+
+      setError("Something went wrong....Retrying");
+      setIsRetrying(true);
+
+      // Try again after 5 seconds.
+      retryTimeoutRef.current = setTimeout(() => {
+        if (!retryCancelledRef.current) {
+          fetchFilms();
+        }
+      }, 5000);
     } finally {
       setIsLoading(false);
     }
   };
+
+  const startFetching = () => {
+    retryCancelledRef.current = false;
+    setError("");
+    setIsRetrying(false);
+    fetchFilms();
+  };
+
+  const cancelRetry = () => {
+    retryCancelledRef.current = true;
+
+    clearTimeout(retryTimeoutRef.current);
+
+    abortControllerRef.current?.abort();
+
+    setIsRetrying(false);
+    setIsLoading(false);
+    setError("Retrying cancelled.");
+  };
+
+  // Clear the timer and cancel the request if the component unmounts.
+  useEffect(() => {
+    return () => {
+      retryCancelledRef.current = true;
+      clearTimeout(retryTimeoutRef.current);
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   return (
     <Container className="py-5">
@@ -45,13 +100,24 @@ function Films() {
       </h2>
 
       <div className="text-center mb-4">
-        <Button
-          variant="primary"
-          onClick={fetchFilms}
-          disabled={isLoading}
-        >
-          {isLoading ? "Loading..." : "Fetch Films"}
-        </Button>
+        {!isRetrying && (
+          <Button
+            variant="primary"
+            onClick={startFetching}
+            disabled={isLoading}
+          >
+            {isLoading ? "Loading..." : "Fetch Films"}
+          </Button>
+        )}
+
+        {isRetrying && (
+          <Button
+            variant="danger"
+            onClick={cancelRetry}
+          >
+            Cancel Retry
+          </Button>
+        )}
       </div>
 
       {isLoading && (
@@ -62,7 +128,7 @@ function Films() {
       )}
 
       {error && (
-        <Alert variant="danger">
+        <Alert variant={isRetrying ? "warning" : "danger"}>
           {error}
         </Alert>
       )}
