@@ -14,6 +14,7 @@ import Store from "./components/Store";
 import About from "./components/About";
 import Films from "./components/Films";
 import Contact from "./components/Contact";
+import ProductDetails from "./components/ProductDetails";
 
 import "./App.css";
 
@@ -56,6 +57,12 @@ function App() {
         <Route path="/films" component={Films} />
 
         <Route path="/contactus" component={Contact} />
+
+        <Route
+          exact
+          path="/products/:productId"
+          component={ProductDetails}
+        />
 
         <Redirect to="/" />
       </Switch>
