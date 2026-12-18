@@ -16,9 +16,10 @@ import {
   Button,
   Spinner,
   Alert,
+  Form,
 } from "react-bootstrap";
 
-// Memoized individual movie card
+// Memoized Movie Card
 const FilmCard = memo(function FilmCard({ film }) {
   return (
     <Col md={6} lg={4} className="mb-4">
@@ -41,6 +42,10 @@ const FilmCard = memo(function FilmCard({ film }) {
           <p>
             <strong>Release Date:</strong> {film.release_date}
           </p>
+
+          {film.opening_crawl && (
+            <p>{film.opening_crawl}</p>
+          )}
         </Card.Body>
       </Card>
     </Col>
@@ -53,10 +58,47 @@ function Films() {
   const [isRetrying, setIsRetrying] = useState(false);
   const [error, setError] = useState("");
 
+  // Form state
+  const [newMovie, setNewMovie] = useState({
+    title: "",
+    openingText: "",
+    releaseDate: "",
+  });
+
+  // Refs
   const timeoutRef = useRef(null);
   const controllerRef = useRef(null);
   const cancelledRef = useRef(false);
   const fetchFilmsRef = useRef(null);
+
+  // Handle form inputs
+  const handleInputChange = useCallback((event) => {
+    const { name, value } = event.target;
+
+    setNewMovie((prevMovie) => ({
+      ...prevMovie,
+      [name]: value,
+    }));
+  }, []);
+
+  // Add new movie
+  const handleAddMovie = useCallback((event) => {
+    event.preventDefault();
+
+    const NewMovieObj = {
+      title: newMovie.title,
+      openingText: newMovie.openingText,
+      releaseDate: newMovie.releaseDate,
+    };
+
+    console.log(NewMovieObj);
+
+    setNewMovie({
+      title: "",
+      openingText: "",
+      releaseDate: "",
+    });
+  }, [newMovie]);
 
   // Fetch movies from API
   const fetchFilms = useCallback(async () => {
@@ -97,7 +139,7 @@ function Films() {
       setIsRetrying(true);
 
       timeoutRef.current = setTimeout(() => {
-      fetchFilmsRef.current();
+        fetchFilmsRef.current?.();
       }, 5000);
     } finally {
       if (!cancelledRef.current) {
@@ -106,8 +148,13 @@ function Films() {
     }
   }, []);
 
-  // Automatically fetch movies when page loads
+ 
+
+  // Fetch movies automatically on page load
   useEffect(() => {
+  // Update ref inside effect
+  fetchFilmsRef.current = fetchFilms;
+
   const timer = setTimeout(() => {
     cancelledRef.current = false;
     fetchFilms();
@@ -128,7 +175,7 @@ function Films() {
   };
 }, [fetchFilms]);
 
-  // Cancel automatic retry
+  // Cancel retry
   const cancelRetry = useCallback(() => {
     cancelledRef.current = true;
 
@@ -146,19 +193,114 @@ function Films() {
     setError("Retrying cancelled.");
   }, []);
 
+  // Manual fetch button
+  const handleFetchClick = useCallback(() => {
+    cancelledRef.current = false;
+    setError("");
+    setIsRetrying(false);
+
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+
+    fetchFilms();
+  }, [fetchFilms]);
+
   // Memoize movie cards
   const movieCards = useMemo(() => {
     return films.map((film) => (
-      <FilmCard key={film.episode_id} film={film} />
+      <FilmCard
+        key={film.episode_id}
+        film={film}
+      />
     ));
   }, [films]);
 
   return (
     <Container className="py-5">
+
       <h2 className="text-center mb-4">
         STAR WARS FILMS
       </h2>
 
+      {/* Add Movie Form */}
+      <Card className="p-4 mb-3 shadow-sm">
+        <Form onSubmit={handleAddMovie}>
+
+          <Form.Group className="mb-3">
+            <Form.Label>Title</Form.Label>
+
+            <Form.Control
+              type="text"
+              name="title"
+              value={newMovie.title}
+              onChange={handleInputChange}
+              required
+            />
+          </Form.Group>
+
+          <Form.Group className="mb-3">
+            <Form.Label>Opening Text</Form.Label>
+
+            <Form.Control
+              as="textarea"
+              rows={4}
+              name="openingText"
+              value={newMovie.openingText}
+              onChange={handleInputChange}
+              required
+            />
+          </Form.Group>
+
+          <Form.Group className="mb-3">
+            <Form.Label>Release Date</Form.Label>
+
+            <Form.Control
+              type="date"
+              name="releaseDate"
+              value={newMovie.releaseDate}
+              onChange={handleInputChange}
+              required
+            />
+          </Form.Group>
+
+          <div className="text-center">
+            <Button
+              type="submit"
+              style={{
+                backgroundColor: "#24004d",
+                border: "none",
+                borderRadius: "25px",
+                padding: "8px 25px",
+              }}
+            >
+              Add Movie
+            </Button>
+          </div>
+
+        </Form>
+      </Card>
+
+      {/* Fetch Movies Button */}
+      <Card className="p-4 mb-4 shadow-sm">
+        <div className="text-center">
+          <Button
+            onClick={handleFetchClick}
+            disabled={isLoading}
+            style={{
+              backgroundColor: "#24004d",
+              border: "none",
+              borderRadius: "25px",
+              padding: "8px 25px",
+            }}
+          >
+            Fetch Films
+          </Button>
+        </div>
+      </Card>
+
+      {/* Loading */}
       {isLoading && (
         <div className="text-center my-4">
           <Spinner animation="border" />
@@ -166,6 +308,7 @@ function Films() {
         </div>
       )}
 
+      {/* Error and Retry */}
       {error && (
         <Alert variant={isRetrying ? "warning" : "secondary"}>
           {error}
@@ -185,11 +328,13 @@ function Films() {
         </Alert>
       )}
 
+      {/* Movies List */}
       {!isLoading && films.length > 0 && (
         <Row>
           {movieCards}
         </Row>
       )}
+
     </Container>
   );
 }
