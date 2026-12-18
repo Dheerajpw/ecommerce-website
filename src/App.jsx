@@ -1,30 +1,31 @@
 
 import { useState } from "react";
 import {
-  useNavigate,
+  useHistory,
   useLocation,
-  Routes,
+  Switch,
   Route,
-  Navigate,
+  Redirect,
 } from "react-router-dom";
-import Films from "./components/Films";
 
 import Header from "./components/Header";
 import Home from "./components/Home";
 import Store from "./components/Store";
 import About from "./components/About";
+import Films from "./components/Films";
+import Contact from "./components/Contact";
 
 import "./App.css";
 
 function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  const navigate = useNavigate();
+  const history = useHistory();
   const location = useLocation();
 
   const handleCartClick = () => {
     if (location.pathname !== "/store") {
-      navigate("/store");
+      history.push("/store");
       setIsCartOpen(true);
     } else {
       setIsCartOpen((prevState) => !prevState);
@@ -43,19 +44,21 @@ function App() {
         isCartOpen={isCartOpen}
       />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
+      <Switch>
+        <Route exact path="/" component={Home} />
 
-        <Route
-          path="/store"
-          element={<Store isCartOpen={isCartOpen} />}
-        />
+        <Route path="/store">
+          <Store isCartOpen={isCartOpen} />
+        </Route>
 
-        <Route path="/about.html" element={<About />} />
-        <Route path="/films" element={<Films />} />
+        <Route path="/about.html" component={About} />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+        <Route path="/films" component={Films} />
+
+        <Route path="/contactus" component={Contact} />
+
+        <Redirect to="/" />
+      </Switch>
     </>
   );
 }

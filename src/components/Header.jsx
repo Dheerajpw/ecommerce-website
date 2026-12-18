@@ -17,24 +17,25 @@ function Header({ onCartClick, onStoreClick, isCartOpen }) {
 
         <Navbar.Collapse id="basic-navbar-nav">
           <Nav className="mx-auto">
-            <Nav.Link as={NavLink} to="/" end>
+            <Nav.Link as={NavLink} to="/">
               HOME
             </Nav.Link>
 
-            <Nav.Link
-              as={NavLink}
-              to="/store"
-              onClick={onStoreClick}
-            >
+            <Nav.Link as={NavLink} to="/store" onClick={onStoreClick}>
               STORE
             </Nav.Link>
 
             <Nav.Link as={NavLink} to="/about.html">
               ABOUT
             </Nav.Link>
+
+            <Nav.Link as={NavLink} to="/contactus">
+              CONTACT US
+            </Nav.Link>
+
             <Nav.Link as={NavLink} to="/films">
-  FILMS
-</Nav.Link>
+              FILMS
+            </Nav.Link>
           </Nav>
 
           <Button variant="outline-light" onClick={onCartClick}>
