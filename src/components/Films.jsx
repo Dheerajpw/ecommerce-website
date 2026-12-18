@@ -19,8 +19,14 @@ import {
   Form,
 } from "react-bootstrap";
 
+import { databaseURL } from "../firebase";
+
 // Memoized Movie Card
-const FilmCard = memo(function FilmCard({ film }) {
+const FilmCard = memo(function FilmCard({
+  film,
+  onDelete,
+  isDeleting,
+}) {
   return (
     <Col md={6} lg={4} className="mb-4">
       <Card className="h-100 shadow-sm">
@@ -28,24 +34,23 @@ const FilmCard = memo(function FilmCard({ film }) {
           <Card.Title>{film.title}</Card.Title>
 
           <p>
-            <strong>Episode:</strong> {film.episode_id}
+            <strong>Opening Text:</strong>
           </p>
+
+          <p>{film.openingText}</p>
 
           <p>
-            <strong>Director:</strong> {film.director}
+            <strong>Release Date:</strong>{" "}
+            {film.releaseDate}
           </p>
 
-          <p>
-            <strong>Producer:</strong> {film.producer}
-          </p>
-
-          <p>
-            <strong>Release Date:</strong> {film.release_date}
-          </p>
-
-          {film.opening_crawl && (
-            <p>{film.opening_crawl}</p>
-          )}
+          <Button
+            variant="danger"
+            onClick={() => onDelete(film.id)}
+            disabled={isDeleting}
+          >
+            {isDeleting ? "Deleting..." : "Delete Movie"}
+          </Button>
         </Card.Body>
       </Card>
     </Col>
@@ -54,8 +59,12 @@ const FilmCard = memo(function FilmCard({ film }) {
 
 function Films() {
   const [films, setFilms] = useState([]);
+
   const [isLoading, setIsLoading] = useState(false);
   const [isRetrying, setIsRetrying] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+
   const [error, setError] = useState("");
 
   // Form state
@@ -71,6 +80,9 @@ function Films() {
   const cancelledRef = useRef(false);
   const fetchFilmsRef = useRef(null);
 
+  // Firebase movies URL
+  const moviesURL = `${databaseURL}/movies`;
+
   // Handle form inputs
   const handleInputChange = useCallback((event) => {
     const { name, value } = event.target;
@@ -81,8 +93,8 @@ function Films() {
     }));
   }, []);
 
-  // Add new movie
-  const handleAddMovie = useCallback((event) => {
+  // Add movie to Firebase using POST
+  const handleAddMovie = useCallback(async (event) => {
     event.preventDefault();
 
     const NewMovieObj = {
@@ -91,16 +103,54 @@ function Films() {
       releaseDate: newMovie.releaseDate,
     };
 
-    console.log(NewMovieObj);
+    setIsSaving(true);
+    setError("");
 
-    setNewMovie({
-      title: "",
-      openingText: "",
-      releaseDate: "",
-    });
-  }, [newMovie]);
+    try {
+      const response = await fetch(
+        `${moviesURL}.json`,
+        {
+          method: "POST",
+          body: JSON.stringify(NewMovieObj),
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
 
-  // Fetch movies from API
+      if (!response.ok) {
+        throw new Error("Failed to add movie");
+      }
+
+      const data = await response.json();
+
+      // Add saved movie to UI with Firebase ID
+      setFilms((prevFilms) => [
+        ...prevFilms,
+        {
+          ...NewMovieObj,
+          id: data.name,
+        },
+      ]);
+
+      setNewMovie({
+        title: "",
+        openingText: "",
+        releaseDate: "",
+      });
+
+      console.log("Movie saved successfully:", {
+        ...NewMovieObj,
+        id: data.name,
+      });
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setIsSaving(false);
+    }
+  }, [newMovie, moviesURL]);
+
+  // Fetch movies from Firebase using GET
   const fetchFilms = useCallback(async () => {
     if (cancelledRef.current) return;
 
@@ -111,19 +161,26 @@ function Films() {
 
     try {
       const response = await fetch(
-        "https://swapi.info/api/films",
+        `${moviesURL}.json`,
         { signal: controller.signal }
       );
 
       if (!response.ok) {
-        throw new Error("Failed to fetch films");
+        throw new Error("Failed to fetch movies");
       }
 
       const data = await response.json();
 
       if (cancelledRef.current) return;
 
-      setFilms(data);
+      const loadedMovies = data
+        ? Object.entries(data).map(([id, movie]) => ({
+            ...movie,
+            id,
+          }))
+        : [];
+
+      setFilms(loadedMovies);
       setError("");
       setIsRetrying(false);
 
@@ -146,34 +203,61 @@ function Films() {
         setIsLoading(false);
       }
     }
-  }, []);
-
- 
+  }, [moviesURL]);
 
   // Fetch movies automatically on page load
   useEffect(() => {
-  // Update ref inside effect
-  fetchFilmsRef.current = fetchFilms;
+    fetchFilmsRef.current = fetchFilms;
 
-  const timer = setTimeout(() => {
-    cancelledRef.current = false;
-    fetchFilms();
-  }, 0);
+    const timer = setTimeout(() => {
+      cancelledRef.current = false;
+      fetchFilms();
+    }, 0);
 
-  return () => {
-    clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
 
-    cancelledRef.current = true;
+      cancelledRef.current = true;
 
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+
+      if (controllerRef.current) {
+        controllerRef.current.abort();
+      }
+    };
+  }, [fetchFilms]);
+
+  // Delete movie from Firebase using DELETE
+  const handleDeleteMovie = useCallback(async (id) => {
+    setDeletingId(id);
+    setError("");
+
+    try {
+      const response = await fetch(
+        `${moviesURL}/${encodeURIComponent(id)}.json`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to delete movie");
+      }
+
+      // Update UI after successful deletion
+      setFilms((prevFilms) =>
+        prevFilms.filter((film) => film.id !== id)
+      );
+
+      console.log("Movie deleted successfully:", id);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setDeletingId(null);
     }
-
-    if (controllerRef.current) {
-      controllerRef.current.abort();
-    }
-  };
-}, [fetchFilms]);
+  }, [moviesURL]);
 
   // Cancel retry
   const cancelRetry = useCallback(() => {
@@ -204,6 +288,10 @@ function Films() {
       timeoutRef.current = null;
     }
 
+    if (controllerRef.current) {
+      controllerRef.current.abort();
+    }
+
     fetchFilms();
   }, [fetchFilms]);
 
@@ -211,11 +299,13 @@ function Films() {
   const movieCards = useMemo(() => {
     return films.map((film) => (
       <FilmCard
-        key={film.episode_id}
+        key={film.id}
         film={film}
+        onDelete={handleDeleteMovie}
+        isDeleting={deletingId === film.id}
       />
     ));
-  }, [films]);
+  }, [films, handleDeleteMovie, deletingId]);
 
   return (
     <Container className="py-5">
@@ -268,6 +358,7 @@ function Films() {
           <div className="text-center">
             <Button
               type="submit"
+              disabled={isSaving}
               style={{
                 backgroundColor: "#24004d",
                 border: "none",
@@ -275,7 +366,7 @@ function Films() {
                 padding: "8px 25px",
               }}
             >
-              Add Movie
+              {isSaving ? "Adding Movie..." : "Add Movie"}
             </Button>
           </div>
 
@@ -295,7 +386,7 @@ function Films() {
               padding: "8px 25px",
             }}
           >
-            Fetch Films
+            Fetch Movies
           </Button>
         </div>
       </Card>
@@ -304,7 +395,7 @@ function Films() {
       {isLoading && (
         <div className="text-center my-4">
           <Spinner animation="border" />
-          <p className="mt-2">Fetching films...</p>
+          <p className="mt-2">Fetching movies...</p>
         </div>
       )}
 
@@ -333,6 +424,12 @@ function Films() {
         <Row>
           {movieCards}
         </Row>
+      )}
+
+      {!isLoading && films.length === 0 && !error && (
+        <p className="text-center">
+          No movies found. Add a new movie!
+        </p>
       )}
 
     </Container>
