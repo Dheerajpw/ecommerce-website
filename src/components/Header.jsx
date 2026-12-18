@@ -39,6 +39,9 @@ function Header({ onCartClick, onStoreClick, isCartOpen }) {
             <Nav.Link as={NavLink} to="/signup">
   SIGN UP
 </Nav.Link>
+<Nav.Link as={NavLink} to="/login">
+  LOGIN
+</Nav.Link>
           </Nav>
 
           <Button variant="outline-light" onClick={onCartClick}>

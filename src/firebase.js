@@ -19,3 +19,4 @@ export const database = getDatabase(app);
 export const databaseURL = firebaseConfig.databaseURL;
 
 export const auth = getAuth(app);
+export const apiKey = firebaseConfig.apiKey;

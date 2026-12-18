@@ -16,6 +16,7 @@ import Films from "./components/Films";
 import Contact from "./components/Contact";
 import ProductDetails from "./components/ProductDetails";
 import Signup from "./components/Signup";
+import Login from "./components/Login";
 
 import "./App.css";
 
@@ -65,6 +66,7 @@ function App() {
           component={ProductDetails}
         />
         <Route exact path="/signup" component={Signup} />
+        <Route exact path="/login" component={Login} />
 
         <Redirect to="/" />
       </Switch>
