@@ -32,26 +32,22 @@ function Login() {
           }),
         }
       );
+const data = await response.json();
 
-      const data = await response.json();
+if (!response.ok) {
+  throw new Error(data.error?.message || "Authentication failed");
+}
 
-      if (!response.ok) {
-        throw new Error(data.error?.message || "Authentication failed");
-      }
+login(data.idToken);
 
-      console.log("JWT Token:", data.idToken);
-
-      login(data.idToken);
-
-      alert("Login successful!");
-    } catch (err) {
-      setError(err.message);
-      alert("Authentication failed: " + err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
+alert("Login successful!");
+} catch (err) {
+  setError(err.message);
+  alert("Authentication failed: " + err.message);
+} finally {
+  setLoading(false);
+}
+};
   return (
     <div className="container mt-5">
       <div className="row justify-content-center">
