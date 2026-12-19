@@ -37,24 +37,10 @@ function Header({ onCartClick, onStoreClick, isCartOpen }) {
               ABOUT
             </Nav.Link>
 
-            <Nav.Link as={NavLink} to="/contactus">
-              CONTACT US
-            </Nav.Link>
-
-            <Nav.Link as={NavLink} to="/films">
-              FILMS
-            </Nav.Link>
-
             {!isLoggedIn ? (
-              <>
-                <Nav.Link as={NavLink} to="/signup">
-                  SIGN UP
-                </Nav.Link>
-
-                <Nav.Link as={NavLink} to="/login">
-                  LOGIN
-                </Nav.Link>
-              </>
+              <Nav.Link as={NavLink} to="/login">
+                LOGIN
+              </Nav.Link>
             ) : (
               <>
                 <Nav.Link as={NavLink} to="/profile">
@@ -66,6 +52,14 @@ function Header({ onCartClick, onStoreClick, isCartOpen }) {
                 </Nav.Link>
               </>
             )}
+
+            <Nav.Link as={NavLink} to="/contactus">
+              CONTACT US
+            </Nav.Link>
+
+            <Nav.Link as={NavLink} to="/films">
+              FILMS
+            </Nav.Link>
           </Nav>
 
           <Button variant="outline-light" onClick={onCartClick}>

@@ -1,10 +1,12 @@
 
 import { useState } from "react";
+import { useHistory } from "react-router-dom";
 import { apiKey } from "../firebase";
 import { useAuth } from "../context/useAuth";
 
 function Login() {
   const { login } = useAuth();
+  const history = useHistory();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,22 +34,25 @@ function Login() {
           }),
         }
       );
-const data = await response.json();
 
-if (!response.ok) {
-  throw new Error(data.error?.message || "Authentication failed");
-}
+      const data = await response.json();
 
-login(data.idToken);
+      if (!response.ok) {
+        throw new Error(
+          data.error?.message || "Authentication failed"
+        );
+      }
 
-alert("Login successful!");
-} catch (err) {
-  setError(err.message);
-  alert("Authentication failed: " + err.message);
-} finally {
-  setLoading(false);
-}
-};
+      login(data.idToken);
+
+      history.push("/store");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="container mt-5">
       <div className="row justify-content-center">
@@ -83,18 +88,13 @@ alert("Login successful!");
                 className="btn btn-primary w-100"
                 disabled={loading}
               >
-                {loading ? (
-                  <>
-                    <span className="spinner-border spinner-border-sm me-2"></span>
-                    Logging In...
-                  </>
-                ) : (
-                  "Login"
-                )}
+                {loading ? "Logging In..." : "Login"}
               </button>
 
               {error && (
-                <p className="text-danger mt-3">{error}</p>
+                <p className="text-danger mt-3">
+                  {error}
+                </p>
               )}
             </form>
           </div>
