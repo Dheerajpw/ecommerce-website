@@ -55,9 +55,13 @@ function App() {
       <Switch>
         <Route exact path="/" component={Home} />
 
-        <Route path="/store">
-          <Store isCartOpen={isCartOpen} />
-        </Route>
+       <Route path="/store">
+  {isLoggedIn ? (
+    <Store isCartOpen={isCartOpen} />
+  ) : (
+    <Redirect to="/login" />
+  )}
+</Route>
 
         <Route path="/about.html" component={About} />
 
