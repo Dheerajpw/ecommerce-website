@@ -1,8 +1,11 @@
 
 import { useState } from "react";
 import { apiKey } from "../firebase";
+import { useAuth } from "../context/useAuth";
 
 function Login() {
+  const { login } = useAuth();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -38,7 +41,7 @@ function Login() {
 
       console.log("JWT Token:", data.idToken);
 
-      localStorage.setItem("token", data.idToken);
+      login(data.idToken);
 
       alert("Login successful!");
     } catch (err) {

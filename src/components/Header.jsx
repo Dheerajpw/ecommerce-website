@@ -1,10 +1,18 @@
 
 import { Navbar, Nav, Container, Button, Badge } from "react-bootstrap";
-import { NavLink } from "react-router-dom";
+import { NavLink, useHistory } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/useAuth";
 
 function Header({ onCartClick, onStoreClick, isCartOpen }) {
   const { cartQuantity } = useCart();
+  const { isLoggedIn, logout } = useAuth();
+  const history = useHistory();
+
+  const handleLogout = () => {
+    logout();
+    history.push("/login");
+  };
 
   return (
     <Navbar bg="dark" variant="dark" expand="lg">
@@ -36,12 +44,28 @@ function Header({ onCartClick, onStoreClick, isCartOpen }) {
             <Nav.Link as={NavLink} to="/films">
               FILMS
             </Nav.Link>
-            <Nav.Link as={NavLink} to="/signup">
-  SIGN UP
-</Nav.Link>
-<Nav.Link as={NavLink} to="/login">
-  LOGIN
-</Nav.Link>
+
+            {!isLoggedIn ? (
+              <>
+                <Nav.Link as={NavLink} to="/signup">
+                  SIGN UP
+                </Nav.Link>
+
+                <Nav.Link as={NavLink} to="/login">
+                  LOGIN
+                </Nav.Link>
+              </>
+            ) : (
+              <>
+                <Nav.Link as={NavLink} to="/profile">
+                  PROFILE
+                </Nav.Link>
+
+                <Nav.Link onClick={handleLogout}>
+                  LOGOUT
+                </Nav.Link>
+              </>
+            )}
           </Nav>
 
           <Button variant="outline-light" onClick={onCartClick}>

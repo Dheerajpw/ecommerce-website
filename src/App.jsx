@@ -17,11 +17,16 @@ import Contact from "./components/Contact";
 import ProductDetails from "./components/ProductDetails";
 import Signup from "./components/Signup";
 import Login from "./components/Login";
+import Profile from "./components/Profile";
+
+import { useAuth } from "./context/useAuth";
 
 import "./App.css";
 
 function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
+
+  const { isLoggedIn } = useAuth();
 
   const history = useHistory();
   const location = useLocation();
@@ -65,8 +70,14 @@ function App() {
           path="/products/:productId"
           component={ProductDetails}
         />
+
         <Route exact path="/signup" component={Signup} />
+
         <Route exact path="/login" component={Login} />
+
+        <Route exact path="/profile">
+          {isLoggedIn ? <Profile /> : <Redirect to="/login" />}
+        </Route>
 
         <Redirect to="/" />
       </Switch>
