@@ -1,9 +1,14 @@
 
+import { useEffect } from "react";
 import { Container, Row, Col, Button, Image } from "react-bootstrap";
 import { useCart } from "../context/CartContext";
 
 function Cart() {
-  const { cartItems, removeFromCart } = useCart();
+  const { cartItems, removeFromCart, fetchCart } = useCart();
+
+  useEffect(() => {
+    fetchCart();
+  }, [fetchCart]);
 
   return (
     <Container className="py-5">

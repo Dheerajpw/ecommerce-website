@@ -43,7 +43,7 @@ function Login() {
         );
       }
 
-      login(data.idToken);
+      login(data.idToken, data.email, data.localId);
 
       history.push("/store");
     } catch (err) {

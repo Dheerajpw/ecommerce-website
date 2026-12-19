@@ -10,19 +10,36 @@ export const AuthProvider = ({ children }) => {
     () => localStorage.getItem("token")
   );
 
-  const login = (idToken) => {
+  const [email, setEmail] = useState(
+    () => localStorage.getItem("email")
+  );
+
+  const [uid, setUid] = useState(
+    () => localStorage.getItem("uid")
+  );
+
+  const login = (idToken, userEmail, userId) => {
     const expiryTime = Date.now() + SESSION_DURATION;
 
     localStorage.setItem("token", idToken);
     localStorage.setItem("expiryTime", expiryTime);
+    localStorage.setItem("email", userEmail);
+    localStorage.setItem("uid", userId);
 
     setToken(idToken);
+    setEmail(userEmail);
+    setUid(userId);
   };
 
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("expiryTime");
+    localStorage.removeItem("email");
+    localStorage.removeItem("uid");
+
     setToken(null);
+    setEmail(null);
+    setUid(null);
   };
 
   useEffect(() => {
@@ -35,12 +52,10 @@ export const AuthProvider = ({ children }) => {
       return;
     }
 
-    const remainingTime = expiryTime - Date.now();
-
     const timer = setTimeout(() => {
       logout();
       alert("Session expired. Please login again.");
-    }, remainingTime);
+    }, expiryTime - Date.now());
 
     return () => clearTimeout(timer);
   }, [token]);
@@ -57,9 +72,7 @@ export const AuthProvider = ({ children }) => {
             headers: {
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({
-              idToken: token,
-            }),
+            body: JSON.stringify({ idToken: token }),
           }
         );
 
@@ -67,7 +80,17 @@ export const AuthProvider = ({ children }) => {
 
         if (!response.ok || !data.users?.length) {
           logout();
+          return;
         }
+
+        const userEmail = data.users[0].email;
+        const userId = data.users[0].localId;
+
+        localStorage.setItem("email", userEmail);
+        localStorage.setItem("uid", userId);
+
+        setEmail(userEmail);
+        setUid(userId);
       } catch (error) {
         console.error("Token validation failed:", error);
       }
@@ -80,7 +103,7 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{ token, login, logout, isLoggedIn }}
+      value={{ token, email, uid, login, logout, isLoggedIn }}
     >
       {children}
     </AuthContext.Provider>
